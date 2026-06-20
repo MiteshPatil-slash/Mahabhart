@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahabharata — The Eternal Epic</title>
+  <link rel="stylesheet" href="stylee.css" />
+  <!-- Google Fonts: Cinzel (display) + Cormorant Garamond (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet" />
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       LOADING SCREEN
+  ═══════════════════════════════════════════════════════════════ -->
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="loader-mandala">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="90" fill="none" stroke="#c8962a" stroke-width="0.5" opacity="0.4"/>
+          <circle cx="100" cy="100" r="70" fill="none" stroke="#c8962a" stroke-width="0.5" opacity="0.6"/>
+          <circle cx="100" cy="100" r="50" fill="none" stroke="#c8962a" stroke-width="1" opacity="0.8"/>
+          <circle cx="100" cy="100" r="30" fill="none" stroke="#e8b84b" stroke-width="1"/>
+          <!-- Petals -->
+          <g id="mandala-petals">
+            <ellipse cx="100" cy="25" rx="8" ry="20" fill="none" stroke="#c8962a" stroke-width="0.8" opacity="0.7"/>
+            <ellipse cx="100" cy="25" rx="8" ry="20" fill="none" stroke="#c8962a" stroke-width="0.8" opacity="0.7" transform="rotate(45 100 100)"/>
+            <ellipse cx="100" cy="25" rx="8" ry="20" fill="none" stroke="#c8962a" stroke-width="0.8" opacity="0.7" transform="rotate(90 100 100)"/>
+            <ellipse cx="100" cy="25" rx="8" ry="20" fill="none" stroke="#c8962a" stroke-width="0.8" opacity="0.7" transform="rotate(135 100 100)"/>
+            <ellipse cx="100" cy="25" rx="8" ry="20" fill="none" stroke="#c8962a" stroke-width="0.8" opacity="0.7" transform="rotate(180 100 100)"/>
+            <ellipse cx="100" cy="25" rx="8" ry="20" fill="none" stroke="#c8962a" stroke-width="0.8" opacity="0.7" transform="rotate(225 100 100)"/>
+            <ellipse cx="100" cy="25" rx="8" ry="20" fill="none" stroke="#c8962a" stroke-width="0.8" opacity="0.7" transform="rotate(270 100 100)"/>
+            <ellipse cx="100" cy="25" rx="8" ry="20" fill="none" stroke="#c8962a" stroke-width="0.8" opacity="0.7" transform="rotate(315 100 100)"/>
+          </g>
+          <circle cx="100" cy="100" r="8" fill="#e8b84b" opacity="0.9"/>
+        </svg>
+      </div>
+      <p class="loader-sanskrit">॥ महाभारत ॥</p>
+      <p class="loader-subtitle">The Eternal Epic</p>
+      <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       FLOATING MUSIC PLAYER
+  ═══════════════════════════════════════════════════════════════ -->
+  <div id="music-player" class="music-player" aria-label="Music Controls">
+    <!-- Replace the src below with your own audio file path -->
+    <audio id="bg-audio" loop preload="none">
+      <source src="Hai-Katha-Sangram-Ki.mp3" type="audio/mpeg" />
+      <source src="YOUR_SOUNDTRACK_FILE.ogg" type="audio/ogg" />
+    </audio>
+
+    <div class="music-icon" id="music-toggle" title="Play / Pause Music" role="button" tabindex="0" aria-pressed="false">
+      <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="icon-pause hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+    </div>
+
+    <div class="music-panel" id="music-panel">
+      <p class="music-label">
+        <span class="music-status-dot"></span>
+        <span id="music-status-text">Music Paused</span>
+      </p>
+      <div class="music-controls">
+        <button class="ctrl-btn" id="btn-play-pause" aria-label="Play or Pause">▶ Play</button>
+        <button class="ctrl-btn" id="btn-mute" aria-label="Mute or Unmute">🔊 Mute</button>
+      </div>
+      <div class="volume-row">
+        <span class="vol-icon">♪</span>
+        <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="0.6" aria-label="Volume" />
+      </div>
+      <p class="music-note">Replace <code>YOUR_SOUNDTRACK_FILE.mp3</code> in <code>index.html</code> with your audio path.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       PROGRESS BAR
+  ═══════════════════════════════════════════════════════════════ -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       NAVIGATION DOTS
+  ═══════════════════════════════════════════════════════════════ -->
+  <nav id="scene-nav" aria-label="Scene navigation">
+    <ul>
+      <li><button data-scene="0" title="Hero Introduction" aria-label="Go to Hero Introduction"></button></li>
+      <li><button data-scene="1" title="Origin of the Kuru Dynasty" aria-label="Go to Origin of the Kuru Dynasty"></button></li>
+      <li><button data-scene="2" title="Birth of Pandavas & Kauravas" aria-label="Go to Birth of Pandavas and Kauravas"></button></li>
+      <li><button data-scene="3" title="Training Under Dronacharya" aria-label="Go to Training Under Dronacharya"></button></li>
+      <li><button data-scene="4" title="Draupadi Swayamvara" aria-label="Go to Draupadi Swayamvara"></button></li>
+      <li><button data-scene="5" title="Rise of Indraprastha" aria-label="Go to Rise of Indraprastha"></button></li>
+      <li><button data-scene="6" title="The Dice Game" aria-label="Go to The Dice Game"></button></li>
+      <li><button data-scene="7" title="Vastra Haran" aria-label="Go to Vastra Haran"></button></li>
+      <li><button data-scene="8" title="Forest Exile" aria-label="Go to Forest Exile"></button></li>
+      <li><button data-scene="9" title="Failed Peace" aria-label="Go to Failed Peace Negotiations"></button></li>
+      <li><button data-scene="10" title="Bhagavad Gita" aria-label="Go to Bhagavad Gita"></button></li>
+      <li><button data-scene="11" title="Kurukshetra War" aria-label="Go to Kurukshetra War"></button></li>
+      <li><button data-scene="12" title="Chakravyuha" aria-label="Go to Chakravyuha"></button></li>
+      <li><button data-scene="13" title="Bhishma's Bed of Arrows" aria-label="Go to Bhishma on Bed of Arrows"></button></li>
+      <li><button data-scene="14" title="Karna vs Arjuna" aria-label="Go to Karna vs Arjuna"></button></li>
+      <li><button data-scene="15" title="Fall of Duryodhana" aria-label="Go to Fall of Duryodhana"></button></li>
+      <li><button data-scene="16" title="Coronation" aria-label="Go to Coronation"></button></li>
+      <li><button data-scene="17" title="Final Lessons" aria-label="Go to Final Lessons"></button></li>
+      <li><button data-scene="18" title="Grand Ending" aria-label="Go to Grand Ending"></button></li>
+    </ul>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       PARTICLES CANVAS
+  ═══════════════════════════════════════════════════════════════ -->
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       MAIN CONTENT — 19 CINEMATIC SCENES
+  ═══════════════════════════════════════════════════════════════ -->
+  <main id="main-content">
+
+    <!-- ─── SCENE 01: HERO INTRODUCTION ─────────────────────────── -->
+    <section class="scene" id="scene-0" data-scene-id="0" data-theme="crimson">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne1.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-crimson" aria-hidden="true"></div>
+      <div class="scene-content hero-intro">
+        <div class="eyebrow reveal-up">The Greatest Story Ever Told</div>
+        <h1 class="scene-title hero-title reveal-up">
+          <span class="devanagari">महाभारत</span>
+          <span class="title-roman">MAHABHARATA</span>
+        </h1>
+        <p class="scene-body reveal-up">
+          One hundred thousand verses. Eight times the Iliad and Odyssey combined.<br/>
+          A war between cousins that ended an age. A poem that holds the entire cosmos within it.<br/><br/>
+          <em>"Whatever is here may be found elsewhere.<br/>What is not here is nowhere."</em>
+        </p>
+        <div class="hero-cta reveal-up">
+          <span class="scroll-hint">Scroll to begin the journey</span>
+          <div class="scroll-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="scene-number" aria-hidden="true">I</div>
+    </section>
+
+    <!-- ─── SCENE 02: ORIGIN OF KURU DYNASTY ─────────────────────── -->
+    <section class="scene" id="scene-1" data-scene-id="1" data-theme="sapphire">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne2.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-sapphire" aria-hidden="true"></div>
+      <div class="scene-content split-layout">
+        <div class="split-text">
+          <div class="eyebrow reveal-up">Chapter One</div>
+          <h2 class="scene-title reveal-up">Origin of the<br/><span class="gold">Kuru Dynasty</span></h2>
+          <p class="scene-body reveal-up">
+            From the celestial lineage of the moon god Chandra descended King Bharata — so mighty that the entire subcontinent bore his name. Through generations of glory came the blind king Dhritarashtra and the virtuous Pandu, sons of the learned sage Vyasa himself. 
+          </p>
+          <p class="scene-body reveal-up">
+            Hastinapura, the elephant city, rose as the crown of kingdoms — its ivory towers gleaming above the Ganga, its throne the envy of all creation. Yet within this palace of dharma, the seeds of catastrophe lay quietly germinating.
+          </p>
+        </div>
+        <div class="split-visual reveal-right">
+          <div class="dynasty-tree">
+            <div class="tree-node root">
+              <span class="node-name">Shantanu</span>
+              <span class="node-title">King of Hastinapura</span>
+            </div>
+            <div class="tree-branch" aria-hidden="true"></div>
+            <div class="tree-row">
+              <div class="tree-node">
+                <span class="node-name">Bhishma</span>
+                <span class="node-title">The Undefeated</span>
+              </div>
+              <div class="tree-node">
+                <span class="node-name">Vyasa</span>
+                <span class="node-title">Sage & Author</span>
+              </div>
+            </div>
+            <div class="tree-branch" aria-hidden="true"></div>
+            <div class="tree-row">
+              <div class="tree-node highlight">
+                <span class="node-name">Dhritarashtra</span>
+                <span class="node-title">The Blind King</span>
+              </div>
+              <div class="tree-node highlight">
+                <span class="node-name">Pandu</span>
+                <span class="node-title">The Pale King</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="scene-number" aria-hidden="true">II</div>
+    </section>
+
+    <!-- ─── SCENE 03: BIRTH OF PANDAVAS & KAURAVAS ───────────────── -->
+    <section class="scene" id="scene-2" data-scene-id="2" data-theme="emerald">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne3.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-emerald" aria-hidden="true"></div>
+      <div class="scene-content centered-content">
+        <div class="eyebrow reveal-up">Chapter Two</div>
+        <h2 class="scene-title reveal-up">Sons of <span class="gold">Destiny</span></h2>
+        <p class="scene-body reveal-up">
+          Pandu, cursed to never embrace his wives, prayed to the gods. Queen Kunti invoked celestial boons — and so were born the Pandavas: Yudhishthira from Dharma, Bhima from the Wind, Arjuna from Indra himself. Meanwhile in the palace, Queen Gandhari, blindfolded in devotion to her husband, bore one hundred sons after two years of miraculous gestation. Duryodhana, the firstborn Kaurava, wept at birth — and every omen in Hastinapura shook with dread.
+        </p>
+        <div class="character-grid reveal-up">
+          <div class="char-card" data-char="yudhishthira">
+            <div class="char-glyph">ॐ</div>
+            <span class="char-name">Yudhishthira</span>
+            <span class="char-attr">Son of Dharma · The Just King</span>
+          </div>
+          <div class="char-card" data-char="bhima">
+            <div class="char-glyph">⚡</div>
+            <span class="char-name">Bhima</span>
+            <span class="char-attr">Son of Vayu · The Mighty</span>
+          </div>
+          <div class="char-card featured" data-char="arjuna">
+            <div class="char-glyph">🏹</div>
+            <span class="char-name">Arjuna</span>
+            <span class="char-attr">Son of Indra · The Archer</span>
+          </div>
+          <div class="char-card" data-char="nakula">
+            <div class="char-glyph">✦</div>
+            <span class="char-name">Nakula</span>
+            <span class="char-attr">Son of Ashvins · The Beautiful</span>
+          </div>
+          <div class="char-card" data-char="sahadeva">
+            <div class="char-glyph">☽</div>
+            <span class="char-name">Sahadeva</span>
+            <span class="char-attr">Son of Ashvins · The Wise</span>
+          </div>
+          <div class="char-card dark" data-char="duryodhana">
+            <div class="char-glyph">👑</div>
+            <span class="char-name">Duryodhana</span>
+            <span class="char-attr">Son of Dhritarashtra · The Rival</span>
+          </div>
+        </div>
+      </div>
+      <div class="scene-number" aria-hidden="true">III</div>
+    </section>
+
+    <!-- ─── SCENE 04: TRAINING UNDER DRONACHARYA ─────────────────── -->
+    <section class="scene" id="scene-3" data-scene-id="3" data-theme="amber">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne4.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-amber" aria-hidden="true"></div>
+      <div class="scene-content split-layout reverse">
+        <div class="split-visual reveal-left">
+          <div class="quote-block">
+            <div class="quote-mark" aria-hidden="true">"</div>
+            <blockquote>
+              Aim not at the bird. Aim at its eye. Now — tell me what you see.
+            </blockquote>
+            <cite>— Dronacharya, to Arjuna</cite>
+          </div>
+          <div class="archer-illustration" aria-hidden="true">
+            <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" opacity="0.4">
+              <circle cx="100" cy="40" r="20" fill="none" stroke="#e8b84b" stroke-width="1"/>
+              <line x1="100" y1="60" x2="100" y2="160" stroke="#e8b84b" stroke-width="1.5"/>
+              <line x1="100" y1="90" x2="140" y2="120" stroke="#e8b84b" stroke-width="1.5"/>
+              <line x1="140" y1="120" x2="185" y2="105" stroke="#e8b84b" stroke-width="1.5"/>
+              <line x1="100" y1="90" x2="60" y2="110" stroke="#e8b84b" stroke-width="1.5"/>
+              <line x1="100" y1="160" x2="80" y2="240" stroke="#e8b84b" stroke-width="1.5"/>
+              <line x1="100" y1="160" x2="120" y2="240" stroke="#e8b84b" stroke-width="1.5"/>
+              <path d="M 185 105 L 200 100 L 185 110 Z" fill="#e8b84b" opacity="0.7"/>
+            </svg>
+          </div>
+        </div>
+        <div class="split-text">
+          <div class="eyebrow reveal-up">Chapter Three</div>
+          <h2 class="scene-title reveal-up">The Guru of<br/><span class="gold">Gurus</span></h2>
+          <p class="scene-body reveal-up">
+            In the ashram of the great Dronacharya, princes learned not just warfare — they learned the art of the soul. Arjuna's singular focus became legend: he could see only the eye of the fish reflected in a pool below, loose his arrow, and split it without a heartbeat of hesitation.
+          </p>
+          <p class="scene-body reveal-up">
+            And yet, even in this sacred place, fate showed its cruelty. Ekalavya — a tribal boy of incomparable skill — fashioned a clay statue of Drona and taught himself the impossible. When Drona discovered him, he demanded the supreme price: Ekalavya's right thumb. The boy gave it without flinching. Some debts, destiny demands be paid in flesh.
+          </p>
+        </div>
+      </div>
+      <div class="scene-number" aria-hidden="true">IV</div>
+    </section>
+
+    <!-- ─── SCENE 05: DRAUPADI SWAYAMVARA ────────────────────────── -->
+    <section class="scene" id="scene-4" data-scene-id="4" data-theme="rose">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne5.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-rose" aria-hidden="true"></div>
+      <div class="scene-content centered-content">
+        <div class="eyebrow reveal-up">Chapter Four</div>
+        <h2 class="scene-title reveal-up">The Swayamvara of<br/><span class="gold">Draupadi</span></h2>
+        <p class="scene-body reveal-up">
+          A thousand kings gathered in Kampilya, their hearts set upon Draupadi — the dark-skinned, fire-born princess of Panchala. The challenge: string an impossibly heavy bow and shoot a rotating fish-target by looking only at its reflection below.
+        </p>
+        <div class="swayamvara-event reveal-up">
+          <div class="event-row">
+            <div class="event-icon fail" aria-hidden="true">✗</div>
+            <p>A hundred kings failed. Karna reached for the bow — Draupadi, knowing him a charioteer's son, refused him the attempt. He walked away, his face unreadable as stone.</p>
+          </div>
+          <div class="event-row">
+            <div class="event-icon success" aria-hidden="true">✓</div>
+            <p>Arjuna, disguised as a poor brahmin, rose from the assembly. With five arrows — in five heartbeats — he strung the bow and shattered the fish. The hall erupted. Draupadi chose him.</p>
+          </div>
+        </div>
+        <p class="scene-body reveal-up">
+          When the brothers returned home and told their mother they had brought something extraordinary, Kunti — without looking — said: <em>"Whatever you have brought, share it equally among all five."</em> Thus Draupadi became wife to all five Pandava brothers. Fate, once spoken, cannot be unspoken.
+        </p>
+      </div>
+      <div class="scene-number" aria-hidden="true">V</div>
+    </section>
+
+    <!-- ─── SCENE 06: RISE OF INDRAPRASTHA ────────────────────────── -->
+    <section class="scene" id="scene-5" data-scene-id="5" data-theme="golden">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne6.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-golden" aria-hidden="true"></div>
+      <div class="scene-content split-layout">
+        <div class="split-text">
+          <div class="eyebrow reveal-up">Chapter Five</div>
+          <h2 class="scene-title reveal-up">City of<br/><span class="gold">Heaven on Earth</span></h2>
+          <p class="scene-body reveal-up">
+            Given the barren Khandava forest as their kingdom, the Pandavas summoned the divine architect Maya Danava — who built Indraprastha, a city so magnificent it rivalled the heavens. Its palace of illusions bewildered the senses: water appeared as marble, marble shimmered like water. Flowers bloomed without season. Light danced through crystal corridors without a single torch.
+          </p>
+          <p class="scene-body reveal-up">
+            Yudhishthira performed the grand Rajasuya sacrifice, establishing himself as Emperor. Tribute flowed in from every king on earth. The Pandavas had risen. And in Hastinapura, Duryodhana watched — and burned.
+          </p>
+        </div>
+        <div class="split-visual reveal-right">
+          <div class="city-stat-block">
+            <div class="stat-item">
+              <span class="stat-number">1</span>
+              <span class="stat-label">Divine Architect</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">∞</span>
+              <span class="stat-label">Illusions within</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">108</span>
+              <span class="stat-label">Kings paid tribute</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">1</span>
+              <span class="stat-label">Rajasuya Yajna</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="scene-number" aria-hidden="true">VI</div>
+    </section>
+
+    <!-- ─── SCENE 07: DICE GAME ───────────────────────────────────── -->
+    <section class="scene" id="scene-6" data-scene-id="6" data-theme="shadow">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne7.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-shadow" aria-hidden="true"></div>
+      <div class="scene-content centered-content">
+        <div class="eyebrow reveal-up">Chapter Six</div>
+        <h2 class="scene-title reveal-up">The Game of<br/><span class="scarlet">Loaded Dice</span></h2>
+        <p class="scene-body reveal-up">
+          Duryodhana's uncle Shakuni possessed dice carved from his father's bones — they obeyed no law but his will. Yudhishthira, bound by dharma and unable to refuse a king's invitation to gamble, sat across the board from this master of deception. Game by game, he lost his kingdom, his treasury, his army. Then his brothers. Then himself. And finally, in a move of unconscionable darkness — Draupadi.
+        </p>
+        <div class="dice-sequence reveal-up" aria-label="Sequence of losses">
+          <div class="loss-item">
+            <span class="loss-icon" aria-hidden="true">🏛️</span>
+            <span>Indraprastha</span>
+          </div>
+          <div class="loss-arrow" aria-hidden="true">→</div>
+          <div class="loss-item">
+            <span class="loss-icon" aria-hidden="true">⚔️</span>
+            <span>His Brothers</span>
+          </div>
+          <div class="loss-arrow" aria-hidden="true">→</div>
+          <div class="loss-item">
+            <span class="loss-icon" aria-hidden="true">👑</span>
+            <span>Himself</span>
+          </div>
+          <div class="loss-arrow" aria-hidden="true">→</div>
+          <div class="loss-item scarlet-item">
+            <span class="loss-icon" aria-hidden="true">🪷</span>
+            <span>Draupadi</span>
+          </div>
+        </div>
+        <p class="scene-body reveal-up">
+          The dice rattled. Fate sealed. In the marble halls of Hastinapura, dharma itself shuddered on its throne.
+        </p>
+      </div>
+      <div class="scene-number" aria-hidden="true">VII</div>
+    </section>
+
+    <!-- ─── SCENE 08: VASTRA HARAN ─────────────────────────────────── -->
+    <section class="scene" id="scene-7" data-scene-id="7" data-theme="blood">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne8.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-blood" aria-hidden="true"></div>
+      <div class="scene-content centered-content">
+        <div class="eyebrow reveal-up">Chapter Seven</div>
+        <h2 class="scene-title reveal-up">The Dishonoring of<br/><span class="scarlet">Draupadi</span></h2>
+        <p class="scene-body reveal-up">
+          Dushasana, drunk on cruelty, dragged Draupadi by her hair into the great hall of Hastinapura. Ninety-nine brothers of Duryodhana jeered. Bhishma, Dronacharya, Vidura — wise men all — sat silent, bound by the laws they served. Karna called her a slave. Draupadi called upon Krishna.
+        </p>
+        <div class="divine-intervention reveal-up">
+          <div class="miracle-box">
+            <div class="miracle-glyph" aria-hidden="true">✦</div>
+            <h3>The Miracle of the Infinite Cloth</h3>
+            <p>As Dushasana pulled her saree, Draupadi closed her eyes and surrendered to Hari. The cloth became unending. He pulled for hours. Mountains of fabric rose. His arms gave out. Draupadi stood — untouched, protected, aflame with divine grace.</p>
+          </div>
+        </div>
+        <p class="scene-body reveal-up">
+          In that moment, five oaths were sworn. Bhima promised to break Dushasana's arm and drink his blood. Arjuna swore to kill Karna. Draupadi vowed never to tie her hair until it was bathed in Dushasana's blood. The Mahabharata war had its true beginning — not in a throne room, but in a woman's broken dignity.
+        </p>
+      </div>
+      <div class="scene-number" aria-hidden="true">VIII</div>
+    </section>
+
+    <!-- ─── SCENE 09: FOREST EXILE ────────────────────────────────── -->
+    <section class="scene" id="scene-8" data-scene-id="8" data-theme="forest">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne9.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-forest" aria-hidden="true"></div>
+      <div class="scene-content split-layout reverse">
+        <div class="split-visual reveal-left">
+          <div class="exile-counter">
+            <div class="exile-year">13</div>
+            <div class="exile-label">Years of Exile</div>
+            <div class="exile-breakdown">
+              <span>12 years in the forest</span>
+              <span>+</span>
+              <span>1 year in disguise</span>
+            </div>
+          </div>
+        </div>
+        <div class="split-text">
+          <div class="eyebrow reveal-up">Chapter Eight</div>
+          <h2 class="scene-title reveal-up">Thirteen Years in<br/><span class="gold">Exile</span></h2>
+          <p class="scene-body reveal-up">
+            Clad in deerskin, carrying only their weapons and their honor, the Pandavas walked into Kamyaka Forest. For twelve years they wandered — meeting sages, encountering rakshasas, receiving divine weapons. Arjuna ascended to Indra's heaven and trained with the gods themselves. Bhima slew the serpent-demon Kichaka.
+          </p>
+          <p class="scene-body reveal-up">
+            The thirteenth year demanded they live among common people, unrecognized. They became servants in the court of King Virata — Yudhishthira a court gambler, Bhima a cook, Arjuna a eunuch dance-teacher, Draupadi a queen's handmaiden. Fate's most ironic classroom. They endured. They returned. They were ready.
+          </p>
+        </div>
+      </div>
+      <div class="scene-number" aria-hidden="true">IX</div>
+    </section>
+
+    <!-- ─── SCENE 10: FAILED PEACE NEGOTIATIONS ───────────────────── -->
+    <section class="scene" id="scene-9" data-scene-id="9" data-theme="twilight">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne10.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-twilight" aria-hidden="true"></div>
+      <div class="scene-content centered-content">
+        <div class="eyebrow reveal-up">Chapter Nine</div>
+        <h2 class="scene-title reveal-up">Peace Was<br/><span class="gold">Never an Option</span></h2>
+        <p class="scene-body reveal-up">
+          Krishna himself rode to Hastinapura as the Pandavas' ambassador of peace. He offered Duryodhana everything: an end to the quarrel, return of the kingdom, brotherhood restored. Give us five villages, he said. Five villages for five brothers. Let there be no war.
+        </p>
+        <div class="peace-offer reveal-up">
+          <div class="offer-box rejected">
+            <h3>The Offer</h3>
+            <p>Five villages. Peace. Brotherhood. No war.</p>
+            <div class="status-badge rejected">REFUSED</div>
+          </div>
+          <div class="offer-divider" aria-hidden="true"></div>
+          <div class="offer-box dark">
+            <h3>Duryodhana's Answer</h3>
+            <p><em>"I will not give them even the land that a needle's point can pierce."</em></p>
+            <div class="status-badge dark">WAR DECLARED</div>
+          </div>
+        </div>
+        <p class="scene-body reveal-up">
+          Krishna showed his universal form — the Vishvarupa — and the court trembled. Even Bhishma begged Duryodhana to relent. But ego, once crowned, will not kneel. The conch shells were prepared. The armies began to march toward Kurukshetra.
+        </p>
+      </div>
+      <div class="scene-number" aria-hidden="true">X</div>
+    </section>
+
+    <!-- ─── SCENE 11: BHAGAVAD GITA ───────────────────────────────── -->
+    <section class="scene" id="scene-10" data-scene-id="10" data-theme="divine">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne11.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-divine" aria-hidden="true"></div>
+      <div class="scene-content centered-content gita-scene">
+        <div class="eyebrow reveal-up">Chapter Ten</div>
+        <h2 class="scene-title reveal-up">The Song<br/><span class="gold">Celestial</span></h2>
+        <div class="gita-moment reveal-up">
+          <p class="gita-context">Between two armies, Arjuna's bow slipped from his hands.</p>
+          <p class="gita-verse">
+            <span class="verse-num">2.47</span>
+            <em>You have a right to perform your prescribed duties,<br/>
+            but you are not entitled to the fruits of your actions.<br/>
+            Never consider yourself the cause of the results,<br/>
+            and never be attached to inaction.</em>
+          </p>
+          <p class="gita-verse">
+            <span class="verse-num">11.33</span>
+            <em>Rise and claim the glory. Conquer your enemies and enjoy a prosperous kingdom.<br/>
+            All these warriors have already been destroyed by me.<br/>
+            You are merely the instrument.</em>
+          </p>
+        </div>
+        <p class="scene-body reveal-up">
+          On the eighteen days of war, the Bhagavad Gita was spoken first. Eighteen chapters. Seven hundred verses. The essence of all philosophy, all theology, all human striving — compressed into a conversation between a warrior and God on a chariot between two armies. Arjuna wept. Krishna spoke. The universe listened.
+        </p>
+      </div>
+      <div class="scene-number" aria-hidden="true">XI</div>
+    </section>
+
+    <!-- ─── SCENE 12: KURUKSHETRA WAR ─────────────────────────────── -->
+    <section class="scene" id="scene-11" data-scene-id="11" data-theme="war">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne12.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-war" aria-hidden="true"></div>
+      <div class="scene-content centered-content">
+        <div class="eyebrow reveal-up">Chapter Eleven</div>
+        <h2 class="scene-title reveal-up">Kurukshetra —<br/><span class="scarlet">Field of Dharma</span></h2>
+        <div class="war-stats reveal-up">
+          <div class="war-stat">
+            <span class="ws-num">18</span>
+            <span class="ws-label">Days of Battle</span>
+          </div>
+          <div class="war-stat">
+            <span class="ws-num">18</span>
+            <span class="ws-label">Akshauhinis of Army</span>
+          </div>
+          <div class="war-stat">
+            <span class="ws-num">1.6B</span>
+            <span class="ws-label">Warriors perished</span>
+          </div>
+          <div class="war-stat">
+            <span class="ws-num">11</span>
+            <span class="ws-label">Pandava survivors</span>
+          </div>
+        </div>
+        <p class="scene-body reveal-up">
+          The conch shell Panchajanya wailed across the field. Bhishma blew Sinhangada. The earth shook, the heavens cracked, and eighteen days of the most devastating war ever sung about began. Arrows darkened the sun. Elephants screamed. Chariots shattered. Heroes fell. Each dawn brought new formations, new stratagems, new grief.
+        </p>
+        <p class="scene-body reveal-up">
+          By day's end — the Kaurava side had broken. But not before taking nearly everything.
+        </p>
+      </div>
+      <div class="scene-number" aria-hidden="true">XII</div>
+    </section>
+
+    <!-- ─── SCENE 13: ABHIMANYU & CHAKRAVYUHA ─────────────────────── -->
+    <section class="scene" id="scene-12" data-scene-id="12" data-theme="tragedy">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne13.jpg');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-tragedy" aria-hidden="true"></div>
+      <div class="scene-content centered-content">
+        <div class="eyebrow reveal-up">Chapter Twelve</div>
+        <h2 class="scene-title reveal-up">The Boy Who<br/><span class="gold">Knew No Fear</span></h2>
+        <p class="scene-body reveal-up">
+          Abhimanyu had learned the art of entering the deadly Chakravyuha formation while still in his mother Subhadra's womb — listening to his father Arjuna's whispered lessons. But he fell asleep before hearing how to exit. He was sixteen years old.
+        </p>
+        <div class="chakravyuha-visual reveal-up" aria-hidden="true">
+          <div class="spiral-rings">
+            <div class="ring r1"></div>
+            <div class="ring r2"></div>
+            <div class="ring r3"></div>
+            <div class="ring r4"></div>
+            <div class="ring r5"></div>
+            <div class="ring-center">⚔</div>
+          </div>
+        </div>
+        <p class="scene-body reveal-up">
+          Six of the greatest warriors — Drona, Karna, Kripa, Ashwatthama, Kritavarma, and Shalya — surrounded one boy and slaughtered him together. No honour. No dharma. Only cowardice dressed as strategy. Abhimanyu fell with the sun still high. Arjuna's howl could be heard across both armies.
+        </p>
+      </div>
+      <div class="scene-number" aria-hidden="true">XIII</div>
+    </section>
+
+    <!-- ─── SCENE 14: BHISHMA ON BED OF ARROWS ───────────────────── -->
+    <section class="scene" id="scene-13" data-scene-id="13" data-theme="silver">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne14.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-silver" aria-hidden="true"></div>
+      <div class="scene-content split-layout">
+        <div class="split-text">
+          <div class="eyebrow reveal-up">Chapter Thirteen</div>
+          <h2 class="scene-title reveal-up">The Grandsire<br/><span class="gold">Lies Down to Wait</span></h2>
+          <p class="scene-body reveal-up">
+            Bhishma — who had taken the most terrible vow in history to never marry and never claim the throne he deserved — fell on the tenth day of battle, pierced by Arjuna's arrows from behind Shikhandi, whom Bhishma refused to fight. He chose his own death: not until the auspicious moment.
+          </p>
+          <p class="scene-body reveal-up">
+            On a bed of arrows, Bhishma lay for fifty-eight days — waiting for the sun to turn north. Around him, kings from both sides gathered to hear his final wisdom. On the dharma of kings. On the duties of women and men. On the nature of the universe. He who had lived longer than any man spoke longer at his death than most men speak in their lives.
+          </p>
+        </div>
+        <div class="split-visual reveal-right">
+          <div class="bhishma-quote">
+            <blockquote>
+              <em>The wise grieve neither for the living nor the dead.<br/>Time is the root of all things. It is time that destroys. It is time that creates.</em>
+            </blockquote>
+            <cite>— Bhishma, on the Bed of Arrows</cite>
+          </div>
+        </div>
+      </div>
+      <div class="scene-number" aria-hidden="true">XIV</div>
+    </section>
+
+    <!-- ─── SCENE 15: KARNA VS ARJUNA ─────────────────────────────── -->
+    <section class="scene" id="scene-14" data-scene-id="14" data-theme="dusk">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne15.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-dusk" aria-hidden="true"></div>
+      <div class="scene-content centered-content">
+        <div class="eyebrow reveal-up">Chapter Fourteen</div>
+        <h2 class="scene-title reveal-up">The Duel<br/><span class="scarlet">That Had to Be</span></h2>
+        <p class="scene-body reveal-up">
+          Karna — the forgotten son. Born to Kunti before her marriage, raised by a charioteer, denied his birthright at every turn, and yet perhaps the greatest warrior on the field. Loyal to Duryodhana out of friendship alone. Cursed by his guru, cursed by a brahmin, cursed by his own generosity.
+        </p>
+        <div class="duel-comparison reveal-up">
+          <div class="dueler karna">
+            <div class="d-symbol" aria-hidden="true">☀</div>
+            <h3>Karna</h3>
+            <p>Son of the Sun. Generous beyond measure. Cursed to forget his deadliest weapon at the moment he needed it most.</p>
+            <span class="d-fate">Falls with the setting sun</span>
+          </div>
+          <div class="vs-divider" aria-hidden="true">VS</div>
+          <div class="dueler arjuna">
+            <div class="d-symbol" aria-hidden="true">⚡</div>
+            <h3>Arjuna</h3>
+            <p>Son of Thunder. The finest archer born. Guided by Krishna. Carrying the grief of Abhimanyu's death.</p>
+            <span class="d-fate">Fights with a broken heart</span>
+          </div>
+        </div>
+        <p class="scene-body reveal-up">
+          When Karna's chariot wheel sank into the earth, he stepped down to free it — unarmed. Arjuna hesitated. Krishna reminded him of Abhimanyu. The arrow flew. The greatest tragic hero of the Mahabharata fell. Kunti would mourn two sons that day.
+        </p>
+      </div>
+      <div class="scene-number" aria-hidden="true">XV</div>
+    </section>
+
+    <!-- ─── SCENE 16: FALL OF DURYODHANA ─────────────────────────── -->
+    <section class="scene" id="scene-15" data-scene-id="15" data-theme="end">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne16.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-end" aria-hidden="true"></div>
+      <div class="scene-content centered-content">
+        <div class="eyebrow reveal-up">Chapter Fifteen</div>
+        <h2 class="scene-title reveal-up">The Last<br/><span class="scarlet">Kaurava Falls</span></h2>
+        <p class="scene-body reveal-up">
+          Ninety-nine brothers were dead. Armies were ash. Duryodhana hid in the depths of a lake, sustained by his magical ability to breathe water. Yudhishthira taunted him out with the offer of single combat — any weapon, any Pandava.
+        </p>
+        <p class="scene-body reveal-up">
+          Duryodhana chose the mace and Bhima. For hours they fought with thunderous equality — until Krishna signaled Bhima with a subtle strike to his own thigh. Bhima remembered his oath and shattered Duryodhana's thigh with a blow that violated the rules of mace-combat. Duryodhana fell, cursing. Balarama threatened war. Krishna stood firm.
+        </p>
+        <div class="fall-moment reveal-up">
+          <blockquote class="final-words">
+            <em>"I have enjoyed royal pleasures, I have ruled the earth, I have given gifts... I am going to heaven. You shall all suffer in this world."</em>
+          </blockquote>
+          <cite>— Duryodhana's last words</cite>
+        </div>
+        <p class="scene-body reveal-up">
+          Even in defeat, his arrogance did not bow. And the gods, hearing him, were silent.
+        </p>
+      </div>
+      <div class="scene-number" aria-hidden="true">XVI</div>
+    </section>
+
+    <!-- ─── SCENE 17: CORONATION ──────────────────────────────────── -->
+    <section class="scene" id="scene-16" data-scene-id="16" data-theme="throne">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scen17.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-throne" aria-hidden="true"></div>
+      <div class="scene-content centered-content">
+        <div class="eyebrow reveal-up">Chapter Sixteen</div>
+        <h2 class="scene-title reveal-up">The Weight of<br/><span class="gold">The Crown</span></h2>
+        <p class="scene-body reveal-up">
+          Yudhishthira ascended the throne of Hastinapura — but victory brought no joy. The palace was full of widows. Children had no fathers. Teachers had no students. The surviving Pandavas performed the Ashvamedha yajna to purify the sins of war. Yudhishthira ruled wisely, but his eyes were never again without shadow.
+        </p>
+        <div class="coronation-moment reveal-up">
+          <div class="crown-illustration" aria-hidden="true">
+            <svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="20,120 60,40 100,80 140,20 180,120" fill="none" stroke="#e8b84b" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="20" y1="120" x2="180" y2="120" stroke="#e8b84b" stroke-width="3"/>
+              <circle cx="60" cy="40" r="5" fill="#e8b84b"/>
+              <circle cx="140" cy="20" r="7" fill="#e8b84b"/>
+              <circle cx="100" cy="80" r="4" fill="#e8b84b" opacity="0.6"/>
+            </svg>
+          </div>
+          <p class="scene-body">
+            Gandhari's lament hung over the celebrations like monsoon cloud. Dhritarashtra's grief could not be consoled. And Kunti — knowing Karna was her firstborn son all along — finally told Yudhishthira the truth. The king who prized truth above all found it almost impossible to bear.
+          </p>
+        </div>
+      </div>
+      <div class="scene-number" aria-hidden="true">XVII</div>
+    </section>
+
+    <!-- ─── SCENE 18: FINAL LESSONS ───────────────────────────────── -->
+    <section class="scene" id="scene-17" data-scene-id="17" data-theme="wisdom">
+    
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne18.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-wisdom" aria-hidden="true"></div>
+      <div class="scene-content centered-content">
+        <div class="eyebrow reveal-up">Chapter Seventeen</div>
+        <h2 class="scene-title reveal-up">What the Epic<br/><span class="gold">Teaches</span></h2>
+        <div class="wisdom-grid reveal-up">
+          <div class="wisdom-card">
+            <div class="w-icon" aria-hidden="true">⚖</div>
+            <h3>Dharma is Fluid</h3>
+            <p>Righteousness is not a fixed rule but a living flame that must be tended to circumstance. Bhishma's vow was righteous — and catastrophic.</p>
+          </div>
+          <div class="wisdom-card">
+            <div class="w-icon" aria-hidden="true">🪷</div>
+            <h3>Ego is the Enemy</h3>
+            <p>Duryodhana would not give five villages. His pride cost the world everything. The greatest wars are fought over the smallest refusals.</p>
+          </div>
+          <div class="wisdom-card">
+            <div class="w-icon" aria-hidden="true">♾</div>
+            <h3>Action Without Attachment</h3>
+            <p>Do what must be done. Release the result. The Gita's central teaching: nishkama karma — desireless action — is the only path to peace.</p>
+          </div>
+          <div class="wisdom-card">
+            <div class="w-icon" aria-hidden="true">☀</div>
+            <h3>Every Hero Has Shadow</h3>
+            <p>Yudhishthira gambled. Arjuna hesitated. Krishna bent the rules. Karna was more generous than his enemies were honourable. Heroes are human.</p>
+          </div>
+          <div class="wisdom-card">
+            <div class="w-icon" aria-hidden="true">👁</div>
+            <h3>Silence is Complicity</h3>
+            <p>The elders who watched Draupadi's humiliation and said nothing bear as much guilt as those who acted. Inaction in the face of wrong is a choice.</p>
+          </div>
+          <div class="wisdom-card">
+            <div class="w-icon" aria-hidden="true">∞</div>
+            <h3>Nothing is Permanent</h3>
+            <p>Kingdoms rise and fall. Love endures and breaks. The Kali Yuga follows the Dvapara. Time moves — and everything that has a beginning must end.</p>
+          </div>
+        </div>
+      </div>
+      <div class="scene-number" aria-hidden="true">XVIII</div>
+    </section>
+
+    <!-- ─── SCENE 19: GRAND ENDING ────────────────────────────────── -->
+    <section class="scene" id="scene-18" data-scene-id="18" data-theme="eternal">
+      <div class="scene-bg parallax-bg" style="background-image: url('./all images/scne19.png');" aria-hidden="true"></div>
+      <div class="scene-overlay overlay-eternal" aria-hidden="true"></div>
+      <div class="scene-content centered-content ending-content">
+        <div class="ending-mandala reveal-up" aria-hidden="true">
+          <div class="e-mandala-ring r1"></div>
+          <div class="e-mandala-ring r2"></div>
+          <div class="e-mandala-ring r3"></div>
+          <div class="e-mandala-center">ॐ</div>
+        </div>
+        <div class="eyebrow reveal-up">The End · And the Beginning</div>
+        <h2 class="scene-title ending-title reveal-up">
+          The Story That<br/><span class="gold">Never Ends</span>
+        </h2>
+        <p class="scene-body reveal-up">
+          The Pandavas, in their final years, renounced the kingdom and walked north toward the Himalayas with a dog — who turned out to be Dharma itself, following Yudhishthira who had never abandoned righteousness. One by one, his brothers and Draupadi fell on the mountain road. Only Yudhishthira, unwilling to leave the faithful dog, was invited into heaven as a mortal.
+        </p>
+        <p class="scene-body reveal-up">
+          There, he found Duryodhana seated in honour, and his brothers in agony. He refused heaven that excluded his family. That final test passed, he was shown: it had been an illusion. Everyone was already in bliss.
+        </p>
+        <div class="final-verse reveal-up">
+          <p class="sanskrit-verse">
+            धर्म एव हतो हन्ति धर्मो रक्षति रक्षितः ।<br/>
+            तस्माद् धर्मो न हन्तव्यो मा नो धर्मो हतोऽवधीत् ॥
+          </p>
+          <p class="verse-translation">
+            <em>Dharma, when destroyed, destroys back.<br/>
+            Dharma, when protected, protects.<br/>
+            Therefore, let dharma never be destroyed,<br/>
+            lest destroyed dharma destroy us all.</em>
+          </p>
+        </div>
+        <div class="credits reveal-up">
+          <p>Composed by Vyasa · Narrated by Vaishampayana · Recorded for Eternity</p>
+          <p class="credits-sub">॥ इति श्री महाभारत ॥ · End of the Eternal Epic</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
